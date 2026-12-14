@@ -1,0 +1,18 @@
+{
+  "current_holder": {
+    "package": "com.example.mockmusic",
+    "gain": "GAIN_MEDIA",
+    "usage": "USAGE_MEDIA",
+    "note": "mock 数据（设备不可用: adb 执行失败: adb.exe: no devices/emulators found）"
+  },
+  "stack_size": 1,
+  "stack": [
+    {
+      "package": "com.example.mockmusic",
+      "gain": "GAIN_MEDIA",
+      "usage": "USAGE_MEDIA",
+      "note": "mock 数据（设备不可用: adb 执行失败: adb.exe: no devices/emulators found）"
+    }
+  ],
+  "error": "adb 执行失败: adb.exe: no devices/emulators found"
+}

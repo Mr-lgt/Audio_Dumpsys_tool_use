@@ -1,0 +1,4 @@
+{
+  "result": null,
+  "error": "adb 执行失败: adb.exe: no devices/emulators found"
+}

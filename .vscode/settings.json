@@ -1,0 +1,24 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^python -m pip --version; python -m pip install openai 2>&1 \\| Select-Object -Last 15$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^python -m pip install \"openai==1\\.54\\.5\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^python -m pip install \"openai==0\\.28\\.1\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^e:\\\\Code\\\\AgentDemo\\\\\\.venv\\\\Scripts\\\\python\\.exe --version 2>&1; if \\(Test-Path \"e:\\\\Code\\\\AgentDemo\\\\\\.venv\\\\bin\\\\python\\.exe\"\\) \\{ & \"e:\\\\Code\\\\AgentDemo\\\\\\.venv\\\\bin\\\\python\\.exe\" --version \\}$/": {
+            "approve": true,
+            "matchCommandLine": true
+        },
+        "/^& \"e:\\\\Code\\\\AgentDemo\\\\\\.venv\\\\bin\\\\python\\.exe\" -m pip install \"openai==0\\.28\\.1\" 2>&1 \\| Select-Object -Last 5$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

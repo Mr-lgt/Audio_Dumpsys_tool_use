@@ -1,0 +1,16 @@
+{
+  "current_holder": {
+    "package": "com.jidouauto.media.ximalaya",
+    "gain": "GAIN",
+    "usage": "USAGE_MEDIA"
+  },
+  "stack_size": 1,
+  "stack": [
+    {
+      "package": "com.jidouauto.media.ximalaya",
+      "gain": "GAIN",
+      "usage": "USAGE_MEDIA"
+    }
+  ],
+  "error": null
+}

@@ -1,0 +1,6 @@
+{
+  "current_holder": null,
+  "stack_size": 0,
+  "stack": [],
+  "error": null
+}
