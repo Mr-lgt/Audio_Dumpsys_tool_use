@@ -105,19 +105,7 @@ class McpStdioClient:
         except subprocess.TimeoutExpired:
             self.process.terminate()
             self.process.wait(timeout=2)
+        # 子进程退出后，父进程仍需释放 stdout 管道的读取端。
+        if self.process.stdout:
+            self.process.stdout.close()
         self.process = None
-
-
-def to_openai_tools(mcp_tools):
-    """把 MCP Tool 结构转换成 DeepSeek/OpenAI Function Calling 结构。"""
-    return [
-        {
-            "type": "function",
-            "function": {
-                "name": tool["name"],
-                "description": tool.get("description", ""),
-                "parameters": tool.get("inputSchema", {"type": "object"}),
-            },
-        }
-        for tool in mcp_tools
-    ]

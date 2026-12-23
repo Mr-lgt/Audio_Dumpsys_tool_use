@@ -5,7 +5,7 @@
 这个版本把原来 `main.py` 内部的本地函数调用改成了独立 MCP Server：
 
 ```text
-main.py（Host + DeepSeek）
+main.py → host/（模型对话与工具编排）
     │
     ├─ initialize
     ├─ tools/list
@@ -17,9 +17,13 @@ mcp_server.py（MCP Server）
 ```
 
 - `mcp_client.py`：最小 MCP Client/stdio Transport；
-- `mcp_server.py`：声明 Tools，并处理 `initialize`、`tools/list`、`tools/call`；
-- `main.py`：Host，负责模型循环，但不再直接执行音频工具；
-- 原来的 ADB、解析器和工具实现保持不变。
+- `main.py` 是命令行入口，创建并关闭两个客户端，提交问题、展示答案和询问是否续跑。
+- `host/llm_client.py` 读取项目根目录的配置并创建 DeepSeek 客户端。
+- `host/tool_adapter.py` 将 MCP 的 `inputSchema` 映射为模型工具的 `parameters`。
+- `host/agent.py` 使用 `host/prompt.py` 的提示词管理对话和预算。模型返回工具请求时，通过 MCP Client 执行，再按 `tool_call_id` 回填结果，直到模型作答或预算耗尽。
+- `mcp_server.py` 处理 MCP 消息，通过 `tools.list_tools()` 和 `tools.run_local_tool()` 发现和执行工具。Server 只依赖 Python 标准库和本地模块，真机采集还需要 ADB，无需模型 SDK 或 API Key。
+- `tools/registry.py` 将工具名称、描述和处理函数放在同一张白名单中。新增无参数只读工具时，在 `tools/` 实现处理函数并注册，重启 Server 后即可发现。
+- `tools/audio_*.py` 实现四类查询，共用 `adb.py` 的采集和 10 秒缓存、`parsers.py` 的文本解析以及 `artifacts.py` 的日志保存。
 
 这是教学用的 MCP 最小子集，不代替完整 SDK；它刻意展开 JSON-RPC，方便观察 Kotlin SDK
 中的 `Client -> Transport -> Server` 分层。正式项目应使用官方 MCP SDK。
@@ -61,7 +65,7 @@ adb devices
 # 2) 在项目根目录 .env 中填写 DEEPSEEK_API_KEY=你的实际密钥
 # 若 .env 不存在，可复制 .env.example 为 .env 后填写
 # 3) 运行（本机必须用 venv 里的 python）
-& "E:\Code\AgentDemo\tool use\.venv\bin\python.exe" main.py
+& ".\.venv\bin\python.exe" main.py
 ```
 
 `.env` 已加入 Git 忽略规则，不要提交实际密钥。环境变量 `DEEPSEEK_API_KEY` 仍可使用，非空时优先于 `.env`。程序始终读取 `main.py` 所在目录的 `.env`，不受启动目录影响。

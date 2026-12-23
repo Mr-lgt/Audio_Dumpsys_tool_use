@@ -8,21 +8,8 @@ import json
 import sys
 from contextlib import redirect_stdout
 
-from main import run_local_tool, tools
+from tools import list_tools, run_local_tool
 from mcp_protocol import JSON_RPC_VERSION, PROTOCOL_VERSION, McpMethod
-
-
-def mcp_tools():
-    result = []
-    for item in tools:
-        function = item["function"]
-        result.append({
-            "name": function["name"],
-            "description": function.get("description", ""),
-            "inputSchema": function.get("parameters", {"type": "object"}),
-            "annotations": {"readOnlyHint": True},
-        })
-    return result
 
 
 def success(request_id, result):
@@ -58,7 +45,7 @@ def handle_request(message):
         return success(request_id, {})
 
     if method == McpMethod.TOOLS_LIST:
-        return success(request_id, {"tools": mcp_tools()})
+        return success(request_id, {"tools": list_tools()})
 
     if method == McpMethod.TOOLS_CALL:
         name = params.get("name")
@@ -68,7 +55,7 @@ def handle_request(message):
 
         # 原工具会打印落盘信息；stdio 的 stdout 是 MCP 协议线，必须转到 stderr。
         with redirect_stdout(sys.stderr):
-            text = run_local_tool(name, json.dumps(arguments, ensure_ascii=False))
+            text = run_local_tool(name)
         try:
             payload = json.loads(text)
             is_error = bool(payload.get("error")) if isinstance(payload, dict) else False
@@ -83,6 +70,9 @@ def handle_request(message):
 
 
 def main():
+    # Server 独立运行，显式使用与 Client 一致的 UTF-8，避免 Windows 默认编码干扰协议。
+    sys.stdin.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     message = None
     for line in sys.stdin:
         try:
